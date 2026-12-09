@@ -1,36 +1,104 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Event Ticketing
 
-## Getting Started
+A mobile-first event ticketing app built with Next.js, TypeScript, PostgreSQL, and Prisma.
+It is being developed in small phases, with payment and ticket security as core requirements.
 
-First, run the development server:
+## Current progress
+
+- [x] Phase 1: Project setup, environment variables, Prisma schema, and database client
+- [ ] Phase 2: Authentication and role-based access
+- [ ] Phase 3: Event management and browsing
+- [ ] Phase 4: Ticket types, reservations, and overselling prevention
+- [ ] Phase 5: Stripe checkout and verified payment webhooks
+- [ ] Phase 6: QR tickets and attendee ticket pages
+- [ ] Phase 7: Staff check-in
+- [ ] Phase 8: Organizer dashboard
+- [ ] Phase 9: Admin panel
+- [ ] Phase 10: Tests, security review, seed data, documentation, and deployment
+
+## Requirements
+
+- Node.js 20.19 or newer
+- npm
+- A PostgreSQL database (local or hosted, such as Neon or Supabase)
+
+## Local setup
+
+1. Install dependencies:
+
+   ```bash
+   npm install
+   ```
+
+2. Copy `.env.example` to `.env` and update both database URLs. Prisma uses `.env` for
+   commands such as generating the client and applying migrations.
+
+   PowerShell:
+
+   ```powershell
+   Copy-Item .env.example .env
+   ```
+
+   macOS/Linux:
+
+   ```bash
+   cp .env.example .env
+   ```
+
+   `DATABASE_URL` is used by the app. `DIRECT_URL` is used by Prisma for migrations.
+   For a local database, they can be the same URL. With a hosted database, use the
+   provider's pooled URL for `DATABASE_URL` and its direct connection URL for `DIRECT_URL`.
+   The PostgreSQL adapter uses the `pg` driver.
+
+3. Generate the Prisma client:
+
+   ```bash
+   npm run db:generate
+   ```
+
+4. Create the first database migration and apply it:
+
+   ```bash
+   npm run db:migrate -- --name init
+   ```
+
+   This requires a running PostgreSQL database. The migration creates tables from
+   `prisma/schema.prisma` and is saved in `prisma/migrations`.
+
+5. Start the app:
+
+   ```bash
+   npm run dev
+   ```
+
+   Open <http://localhost:3000>.
+
+## Useful commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run db:validate # Check the Prisma schema
+npm run db:generate # Generate the typed Prisma client
+npm run db:migrate  # Create/apply a development migration
+npm run lint        # Run ESLint
+npm run build       # Build the Next.js app
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Database design notes
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Ticket prices and order totals are integers in the currency's smallest unit (for example,
+  cents for USD). This avoids rounding errors from floating-point prices.
+- `TicketType` tracks total, sold, and temporarily reserved quantities. Phase 4 will update
+  stock atomically inside database transactions so simultaneous checkouts cannot oversell.
+- Reservations have an expiry timestamp so unpaid holds can be released.
+- Tickets have unique random QR tokens and a check-in status. Tickets will only be created
+  by a verified payment webhook in Phase 5.
+- `StripeWebhookEvent` stores Stripe event IDs so payment webhooks can be handled safely
+  more than once.
+- Auth.js account/session tables are included for the authentication phase. Passwords will
+  be stored as hashes, never as plain text.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Security
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Never commit `.env` or real credentials. `.env.example` contains placeholders only.
+Protected server routes will check the signed-in user's role; hiding a page or button in the
+browser is not an access-control check.
