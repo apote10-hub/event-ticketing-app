@@ -105,6 +105,14 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
+model LoginRateLimit {
+  key             String   @id
+  attempts        Int      @default(0)
+  windowStartedAt DateTime @default(now())
+
+  @@index([windowStartedAt])
+}
+
 model Event {
   id          String      @id @default(cuid())
   organizerId String

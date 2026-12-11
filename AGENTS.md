@@ -97,5 +97,6 @@ User, Event, TicketType, Order, OrderItem, Ticket, Reservation, EventStaff, plus
 10. Tests, README, seed data, deploy
 
 ## Progress
-- [x] Phase 1: setup and Prisma schema (waiting on database connection and migration)
-- [ ] Phase 2 and onward 
+- [x] Phase 1: setup and Prisma schema
+- [x] Phase 2: Auth + roles
+- [ ] Phase 3 and onward

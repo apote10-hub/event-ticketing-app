@@ -6,7 +6,7 @@ It is being developed in small phases, with payment and ticket security as core 
 ## Current progress
 
 - [x] Phase 1: Project setup, environment variables, Prisma schema, and database client
-- [ ] Phase 2: Authentication and role-based access
+- [x] Phase 2: Authentication and role-based access
 - [ ] Phase 3: Event management and browsing
 - [ ] Phase 4: Ticket types, reservations, and overselling prevention
 - [ ] Phase 5: Stripe checkout and verified payment webhooks
@@ -72,6 +72,20 @@ It is being developed in small phases, with payment and ticket security as core 
    ```
 
    Open <http://localhost:3000>.
+
+   Set `AUTH_SECRET` in `.env` before using sign-in. Generate one with
+   `npx auth secret`.
+
+## Authentication
+
+- Create an attendee account at `/register`, then sign in at `/login`.
+- Passwords are stored as bcrypt hashes. New accounts always receive the
+  `ATTENDEE` role; privileged roles must be assigned by trusted server-side code.
+- Auth.js issues JWT sessions. Protected server code should use `requireUser()`
+  or `requireRole(...)` from `lib/auth/authorization.ts`; API handlers can use
+  `authorizeApiRequest(...)`.
+- Login failures are rate limited in PostgreSQL. Apply the new migration with
+  `npm run db:migrate -- --name add_login_rate_limit`.
 
 ## Useful commands
 
